@@ -7,90 +7,103 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Shift App sample</title>
 <style>
+/* Sizes are in rem, so they follow the phone text setting. Calendar cells also have a
+   limit in cqi (1% of the app width), so large text can never push a word out of its cell. */
 :root{--ink:#14213a;--soft:#4c5870;--line:#ccd3de;--page:#e9edf3;--white:#fff;--A:#93cf5c;--B:#ffcf33;--C:#f58ab4;--G:#8ccbf2;--L:#14213a;--red:#b3261e}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--white);color:var(--ink);font:17px/1.45 Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+/* Chrome on Android gives the phone's own font size setting only to pages that ask for it. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:calc(100% * env(preferred-text-scale,1))}
+body{background:var(--white);color:var(--ink);font:1.0625rem/1.45 Roboto,system-ui,sans-serif;overflow-wrap:break-word}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-#app{max-width:480px;min-height:100%;margin:auto;background:var(--white);display:flex;flex-direction:column}
+[tabindex="-1"]:focus{outline:none}
+#app{container-type:inline-size;max-width:480px;min-height:100%;margin:auto;background:var(--white);display:flex;flex-direction:column}
 main{flex:1;padding-bottom:24px}
-h1{font-size:27px;line-height:1.2;margin:0 0 8px;font-weight:700}
-h2{font-size:18px;margin:26px 20px 8px}
+h1{font-size:min(1.7rem,11cqi);line-height:1.2;margin:0 0 8px;font-weight:700}
+h2{font-size:1.125rem;margin:26px 20px 8px}
 p{margin:0 0 12px}
 .pad{padding:24px 20px 0}
 .soft{color:var(--soft)}
-.small{font-size:15px}
+.small{font-size:.9375rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cond{font-family:"sans-serif-condensed","Roboto Condensed","Arial Narrow",Roboto,sans-serif;font-weight:700}
 .A{background:var(--A)}.B{background:var(--B)}.C{background:var(--C)}.G{background:var(--G)}
 .OFF{background:var(--white);box-shadow:inset 0 0 0 2px var(--ink)}
 .L{background:var(--L);color:var(--white)}
-.primary{display:block;width:100%;min-height:54px;background:var(--ink);color:var(--white);font-weight:700;font-size:18px;border-radius:8px;padding:12px}
-.primary[disabled]{background:#8d96a6}
-.plain{min-height:48px;padding:10px 4px;text-decoration:underline;text-underline-offset:4px}
+.primary{display:block;width:100%;min-height:54px;background:var(--ink);color:var(--white);font-weight:700;font-size:1.125rem;border-radius:8px;padding:12px}
+.primary[disabled]{background:#5a6478}
+.plain{min-height:48px;padding:10px 4px;text-align:left;text-decoration:underline;text-underline-offset:4px}
+.gap{height:12px}
 /* setup */
 .choice{display:flex;align-items:center;gap:18px;width:100%;min-height:92px;padding:12px 20px;text-align:left}
-.choice b{font-size:58px;line-height:1;width:46px}
-.choice span{font-size:20px}
+.choice b{font-size:min(3.6rem,20cqi);line-height:1;min-width:46px}
+.choice span{font-size:1.25rem}
 .stack{margin:18px 0}
 .days{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
-.days button{min-height:58px;border:2px solid var(--ink);border-radius:8px;font-weight:700}
+.days button{min-height:62px;padding:6px 4px;border:2px solid var(--ink);border-radius:8px;font-weight:700}
+.days .on{background:var(--ink);color:var(--white)}
+.pickday button{font-size:min(1.375rem,9cqi);line-height:1.25}
+.pickday span{display:block;font-weight:400;font-size:min(.9375rem,6cqi)}
 /* check a date */
+.bar{background:var(--ink);color:var(--white);padding:12px 20px;border-bottom:2px solid var(--white)}
+.bar b{display:block;font-size:1.25rem;line-height:1.3}
 .answer{padding:18px 20px 20px}
-.datebar{display:flex;gap:8px;align-items:stretch;margin-top:6px}
-.datebar button{width:52px;min-height:52px;background:var(--white);border-radius:8px;font-size:26px;font-weight:700}
-.day{font-size:20px;font-weight:700;margin:18px 0 0}
-.letter{font-size:150px;line-height:.95;margin:0}
-.letter.word{font-size:92px;line-height:1.15}
-.time{font-size:22px;font-weight:700;margin:4px 0 0}
+.datebar{display:flex;gap:min(8px,2cqi);align-items:stretch}
+.datebar button{width:min(52px,17cqi);min-height:52px;flex:none;background:var(--white);border-radius:8px;font-size:1.6rem;font-weight:700}
+.day{font-size:1.25rem;font-weight:700;margin:18px 0 0}
+.now{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:4px}
+.now .letter{font-size:min(7rem,36cqi);line-height:1.02;margin:0}
+.now .letter.word{font-size:min(3.25rem,15cqi);line-height:1.15;padding:14px 0 6px}
+.time{font-size:1.375rem;font-weight:700;margin:0}
 .note{margin:10px 0 0}
-.week{display:flex;align-items:center;gap:16px;width:100%;min-height:58px;padding:8px 20px;text-align:left}
-.week b{font-size:32px;line-height:1;width:28px}
-.now{display:flex;align-items:center;gap:18px;margin-top:4px}
-.now .letter{font-size:112px;line-height:1.02}
-.now .letter.word{font-size:64px;line-height:1.75}
-.now .time{margin:0}
-.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:14px -8px 0}
-.strip button{min-height:68px;padding:5px 0;border-radius:6px;background:rgba(255,255,255,.42);font-size:14px;line-height:1.25;text-align:center}
-.strip button b{display:block;font-size:19px}
-.strip button i{display:block;font-style:normal;font-weight:700;font-size:13px;min-height:16px}
+.fest{font-size:1.5rem;line-height:1.25;font-weight:700;margin:12px 0 0}
+.week{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;width:100%;min-height:58px;padding:8px 20px;text-align:left}
+.week b{font-size:2rem;line-height:1;min-width:28px}
+.week span:last-child{margin-left:auto}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:14px -16px 0}
+.strip button{min-height:82px;padding:5px 0;border-radius:6px;background:rgba(255,255,255,.42);font-size:min(.875rem,4.4cqi);line-height:1.25;text-align:center}
+.strip button b{display:block;font-size:min(1.1875rem,6cqi)}
+.strip button i{display:block;font-style:normal;font-size:min(1.3125rem,6.5cqi);line-height:1.2}
+.strip button i.nm{font-size:min(.9375rem,4.4cqi);line-height:1.1}
 .strip .o{background:var(--white)}
 .strip [aria-pressed=true]{background:var(--ink);color:var(--white)}
 .strip .t b{text-decoration:underline;text-underline-offset:3px}
-.offrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:8px 20px;text-align:left;border-bottom:1px solid var(--line)}
+.offrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;width:100%;min-height:64px;padding:8px 20px;text-align:left;border-bottom:1px solid var(--line)}
 .offrow b{display:block}
 .link{text-decoration:underline;text-underline-offset:4px}
-.week span:last-child{margin-left:auto;font-size:15px}
 .second{display:block;width:100%;min-height:54px;border:2px solid var(--ink);border-radius:8px;font-weight:700;padding:10px;margin-bottom:12px}
 select{width:100%;min-height:54px;border:2px solid var(--ink);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;font-weight:700;padding:8px 12px}
 .ask{background:var(--page);border-radius:8px;padding:16px 16px 4px;margin:0 0 14px}
-.days button span{display:block;font-weight:400;font-size:15px}
-.days .on{background:var(--ink);color:var(--white)}
-.offs button{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:6px 20px;text-align:left;border-bottom:1px solid var(--line)}
-.offs b{margin-left:auto;text-decoration:underline;text-underline-offset:4px;font-size:16px}
-.tag{width:30px;height:30px;font-size:20px;line-height:30px;text-align:center;border-radius:4px;flex:none}
+.offs button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;width:100%;min-height:54px;padding:6px 20px;text-align:left;border-bottom:1px solid var(--line)}
+.offs b{margin-left:auto;text-decoration:underline;text-underline-offset:4px}
+.tag{min-width:1.6em;font-size:1.25rem;line-height:1.6;text-align:center;border-radius:4px;flex:none}
 /* month */
 .monthbar{display:flex;align-items:center;justify-content:space-between;padding:16px 12px 8px}
-.monthbar button{width:52px;min-height:52px;font-size:28px;font-weight:700}
-.monthbar h1{margin:0;font-size:24px}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 4px}
-.grid .h{text-align:center;font-size:14px;font-weight:700;padding:6px 0}
-.cell{display:flex;align-items:flex-start;position:relative;min-height:62px;padding:4px 5px;text-align:left;font-size:14px;line-height:1.2}
-.cell b{position:absolute;right:5px;bottom:3px;font-size:23px;line-height:1}
-.cell b.s{font-size:15px}
+.monthbar button{width:52px;min-height:52px;flex:none;font-size:1.75rem;font-weight:700}
+.monthbar h1{margin:0;font-size:min(1.5rem,7.2cqi);text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:0 4px}
+.grid .h{text-align:center;font-size:min(.9375rem,5cqi);font-weight:700;padding:6px 0}
+.cell{display:flex;flex-direction:column;min-height:max(74px,min(4rem,20.5cqi));padding:3px 1px;text-align:center;line-height:1.1;overflow:hidden}
+.cell .d{align-self:flex-start;padding-left:4px;font-size:min(1.0625rem,5.1cqi)}
+/* The date takes no height here, so OFF and the letter sit in the exact middle. */
+.cell .d:has(+b:not(.hol)){margin-bottom:-1.1em}
+.cell .nm{font-size:min(.875rem,3.8cqi);line-height:1.05;white-space:nowrap}
+.cell b{margin:auto;font-size:min(1.5rem,7.5cqi);line-height:1}
+.cell b.s{font-size:min(1.25rem,5.8cqi)}
+/* Holiday names: as big as their longest word allows. */
+.cell b.hol{font-size:min(1.125rem,4.2cqi);line-height:1.1}
+.cell b.w4{font-size:min(1.25rem,5.7cqi)}
+.cell b.w7{font-size:min(1.125rem,3.9cqi)}
 .cell.today{outline:3px solid var(--ink);outline-offset:-3px}
-.mark{position:absolute;left:5px;bottom:6px;width:10px;height:10px}
-.mark.h{background:var(--red)}
-.mark.f{border:2px solid var(--ink);border-radius:50%;background:var(--white)}
-.key{display:grid;gap:8px;padding:14px 20px 0;font-size:15px}
-.key div{display:flex;align-items:center;gap:10px}
-.key .mark{position:static;flex:none}
+.cell.today .d{text-decoration:underline;text-underline-offset:2px;font-weight:700}
 .list{list-style:none;margin:0;padding:0 20px}
 .list li{padding:10px 0;border-bottom:1px solid var(--line)}
+.names b{display:block;font-size:1.25rem;line-height:1.3}
 /* The phone's own date box can show month first, so our text covers it. */
-.dt{position:relative;display:flex;align-items:center;flex:1;min-width:0;min-height:54px;border-radius:8px;background:var(--white);padding:8px 12px;font-weight:700;font-size:18px}
-.dt::after{content:'Change';margin-left:auto;font-weight:400;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+.dt{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;flex:1;min-width:0;min-height:54px;border-radius:8px;background:var(--white);padding:8px min(12px,3cqi);font-weight:700;font-size:min(1.125rem,8cqi)}
+.dt::after{content:'Change';margin-left:auto;font-weight:400;font-size:1rem;text-decoration:underline;text-underline-offset:4px}
 .dt.box{border:2px solid var(--ink)}
 .dt input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;border:0;padding:0}
 .dt input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
@@ -98,33 +111,44 @@ select{width:100%;min-height:54px;border:2px solid var(--ink);border-radius:8px;
 /* leave */
 label{display:block;font-weight:700;margin:14px 0 6px}
 .sum{margin:20px 0;border-top:2px solid var(--ink)}
-.sum div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.sum div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:11px 0;border-bottom:1px solid var(--line)}
 .sum b{text-align:right}
 .check{display:flex;align-items:center;gap:12px;font-weight:400;min-height:48px}
 .check input{width:26px;height:26px;flex:none}
 pre{white-space:pre-wrap;font:inherit;background:var(--page);padding:16px;margin:12px 0;border-radius:8px;user-select:text}
-.msg{font-weight:700;min-height:26px;margin:12px 0 0}
+.msg{font-weight:700;margin:12px 0}
 .err{color:var(--red)}
-nav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--white);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
-nav[hidden]{display:none}
-nav button{min-height:60px;font-weight:700;border-top:5px solid transparent}
+#warn{background:var(--page);border-bottom:2px solid var(--red);padding:12px 20px}
+#warn[hidden],#say[hidden],nav[hidden]{display:none}
+#foot{position:sticky;bottom:0;background:var(--white)}
+#say{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:8px 20px;background:var(--page);border-top:2px solid var(--ink);font-weight:700}
+#say span{flex:1 1 10em}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+nav button{min-height:60px;padding:0;font-size:min(1.125rem,8cqi);font-weight:700;border-top:5px solid transparent}
 nav button[aria-current]{border-top-color:var(--ink)}
-@media (max-width:340px){.letter{font-size:120px}.cell b.s{font-size:13px}}
 </style>
 </head>
 <body>
-<div id="app"><main id="main"><div class="pad"><h1>Open this file in Chrome</h1><p>This viewer cannot run the sample.</p><p>1. Save or download the file.<br>2. Open your Files app and find it in Downloads.<br>3. Tap the file and choose Chrome.</p></div></main><nav id="nav" hidden></nav></div>
+<div id="app"><div id="warn" role="alert" hidden></div><main id="main"><div class="pad"><h1>Open this file in Chrome</h1><p>This viewer cannot run the sample.</p><p>1. Save or download the file.<br>2. Open your Files app and find it in Downloads.<br>3. Tap the file and choose Chrome.</p></div></main><div id="live" class="vh" aria-live="polite"></div><div id="foot"><div id="say" role="status" hidden></div><nav id="nav" hidden></nav></div></div>
 <script id="logic">
 'use strict';
 var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var TIME={A:'6 am to 2 pm',B:'2 pm to 10 pm',C:'10 pm to 6 am'};
-// Holidays given by the first plant. Same date every year.
-var PLANT={'01-26':'Republic Day','03-03':'Plant holiday, 3 March','05-01':'May Day','08-15':'Independence Day','10-02':'Gandhi Jayanti'};
-// 2027 festivals from the checked draft list. Shown for information only.
+var HOURS={A:[360,840],B:[840,1320],C:[1320,360]};
+// Holidays given by the first plant. Same date every year. The name of 3 March is not known yet.
+var PLANT={'01-26':'Republic Day','03-03':'Holiday','05-01':'May Day','08-15':'Independence Day','10-02':'Gandhi Jayanti'};
+var NATIONAL=['01-26','08-15','10-02'];
+// 2027 festivals from the checked draft list. Shown for information only. A date can hold a list of names.
 var FEST={'2027-01-14':'Makar Sankranti','2027-01-15':'Pongal','2027-02-11':'Basant Panchami','2027-03-06':'Maha Shivratri','2027-03-10':'Id-ul-Fitr','2027-03-23':'Holi','2027-03-26':'Good Friday','2027-04-15':'Ram Navami','2027-04-19':'Mahavir Jayanti','2027-05-17':'Bakrid','2027-05-20':'Buddha Purnima','2027-06-16':'Muharram','2027-08-17':'Raksha Bandhan','2027-08-25':'Janmashtami','2027-09-04':'Ganesh Chaturthi','2027-09-12':'Onam','2027-10-09':'Dussehra','2027-10-18':'Karwa Chauth','2027-10-29':'Diwali','2027-10-31':'Bhai Duj','2027-11-04':'Chhath Puja','2027-11-14':'Guru Nanak Birthday','2027-12-25':'Christmas Day'};
+// Festivals on the same date every year.
+var FIXED={'12-25':'Christmas Day'};
+// Short names for month cells. Each one is measured to fit at 320 px.
+var SHORT={'Republic Day':'Rep. Day','Holiday':'Holiday','May Day':'May Day','Independence Day':'Indep. Day','Gandhi Jayanti':'Gandhi Jay.','Makar Sankranti':'Makar','Pongal':'Pongal','Basant Panchami':'Basant','Maha Shivratri':'Shiv.','Id-ul-Fitr':'Eid','Holi':'Holi','Good Friday':'Good F.','Ram Navami':'Ram N.','Mahavir Jayanti':'Mahavir','Bakrid':'Bakrid','Buddha Purnima':'Buddha','Muharram':'Muharr.','Raksha Bandhan':'Rakhi','Janmashtami':'Janma.','Ganesh Chaturthi':'Ganesh','Onam':'Onam','Dussehra':'Duss.','Karwa Chauth':'Karwa','Diwali':'Diwali','Bhai Duj':'Bhai D.','Chhath Puja':'Chhath','Guru Nanak Birthday':'Guru N.','Christmas Day':'Xmas'};
 function num(iso){var p=iso.split('-');return Date.UTC(+p[0],p[1]-1,+p[2])/864e5}
 function iso(n){return new Date(n*864e5).toISOString().slice(0,10)}
+var LOW=num('2020-01-01'),HIGH=num('2099-12-31');
+function clamp(n){return Math.max(LOW,Math.min(HIGH,n))}
 function wd(n){return ((n+4)%7+7)%7}
 function weekOf(n){return Math.floor((n+4)/7)}
 // swaps: one week only. moves: a new pattern from that week until the next move.
@@ -142,136 +166,287 @@ function clock(m){var h=Math.floor(m/60)%24,x=m%60;return (h%12||12)+(x?':'+(x<1
 function timeOf(cfg,s){return s==='G'?(cfg.g?clock(cfg.g[0])+' to '+clock(cfg.g[1]):'Day shift'):TIME[s]}
 function shiftWords(s){return s.map(function(x){return x==='G'?'day shift':'shift '+x}).join(' and ')}
 function plantHoliday(n){return PLANT[iso(n).slice(5)]||''}
-function festival(n){return FEST[iso(n)]||''}
+// Every holiday and festival on a date, holidays first.
+function eventsOn(n){
+  var d=iso(n),k=d.slice(5),r=[],f=[].concat(FEST[d]||[]);
+  if(PLANT[k])r.push({name:PLANT[k],kind:NATIONAL.indexOf(k)<0?'Holiday':'National Holiday',off:true});
+  if(FIXED[k]&&f.indexOf(FIXED[k])<0)f.push(FIXED[k]);
+  f.forEach(function(x){r.push({name:x,kind:'Festival',off:false})});
+  r.forEach(function(e){e.short=SHORT[e.name]||e.name.slice(0,6)});
+  return r;
+}
+function festMissing(y){return !Object.keys(FEST).some(function(d){return d.slice(0,4)===String(y)})}
 // Weekly off is optional. offs holds one choice per week: 0 to 6 is a day, 'N' is no off.
-// cfg.off is the repeating day, or null. The answer null means not decided yet.
-function offOf(cfg,w){if(Object.prototype.hasOwnProperty.call(cfg.offs,w))return cfg.offs[w];return cfg.off!==null&&w>=cfg.offFrom?cfg.off:null}
+// reps holds repeating days, each from its week until the next one; off null means stopped.
+// cfg.off and cfg.offFrom are the repeat saved by version 2. The answer null means not decided yet.
+function repOf(cfg,w){
+  var r=cfg.off!==null&&w>=cfg.offFrom?cfg.off:null;
+  (cfg.reps||[]).forEach(function(x){if(x.week<=w)r=x.off});
+  return r;
+}
+function offOf(cfg,w){return Object.prototype.hasOwnProperty.call(cfg.offs,w)?cfg.offs[w]:repOf(cfg,w)}
 function isOff(cfg,n){return offOf(cfg,weekOf(n))===wd(n)}
+function repeatFrom(cfg,w,v){
+  cfg.reps=(cfg.reps||[]).filter(function(x){return x.week<w});
+  if(cfg.off!==null&&cfg.offFrom>=w)cfg.off=null;
+  if(repOf(cfg,w)!==v)cfg.reps.push({week:w,off:v});
+}
+// One-week choices made for later weeks always stay. The screen names them.
 function setOff(cfg,w,v,every){
-  if(!every){cfg.offs[w]=v;return}
-  // Keep earlier weeks as they were, then repeat from this week on.
-  if(cfg.off!==null)for(var i=cfg.offFrom;i<w;i++)if(!(i in cfg.offs))cfg.offs[i]=cfg.off;
-  Object.keys(cfg.offs).forEach(function(k){if(+k>=w)delete cfg.offs[k]});
-  cfg.off=v;cfg.offFrom=w;
+  delete cfg.offs[w];
+  if(every)repeatFrom(cfg,w,v);else if(v!==null||repOf(cfg,w)!==null)cfg.offs[w]=v;
 }
-function stopRepeat(cfg,w){if(cfg.off===null)return;for(var i=cfg.offFrom;i<w;i++)if(!(i in cfg.offs))cfg.offs[i]=cfg.off;cfg.off=null}
-function openWeeks(cfg,from,to){var r=[];for(var w=weekOf(from);w<=weekOf(to);w++)if(offOf(cfg,w)===null)r.push(w);return r}
-function onLeave(cfg,n){return cfg.leaves.some(function(l){return n>=l.from&&n<=l.to})}
-// Order matters: weekly off and plant holidays inside a leave are not counted as leave.
+function stopRepeat(cfg,w){repeatFrom(cfg,w,null)}
+function keptWeeks(cfg,w,v){return Object.keys(cfg.offs).map(Number).filter(function(k){return k>w&&cfg.offs[k]!==v}).sort(function(a,b){return a-b})}
+// Weeks where choosing a weekly off could still change this leave.
+function openWeeks(cfg,from,to){var r=[];leaveDays(cfg,from,to).forEach(function(n){var w=weekOf(n);if(offOf(cfg,w)===null&&r.indexOf(w)<0)r.push(w)});return r}
+function leaveOn(cfg,n){return cfg.leaves.filter(function(l){return n>=l.from&&n<=l.to})[0]}
+function works(cfg,n){return !!plantHoliday(n)&&cfg.worked.indexOf(n)>=0}
+function isFree(cfg,n){return !works(cfg,n)&&(!!plantHoliday(n)||isOff(cfg,n))}
+// Order matters: weekly off and holidays inside a leave are not counted as leave.
+// A holiday the worker chose to work is a working day, even on the weekly off.
 function status(cfg,n){
-  if(isOff(cfg,n))return 'OFF';
-  if(plantHoliday(n)&&cfg.worked.indexOf(n)<0)return 'HOL';
-  if(onLeave(cfg,n))return 'L';
-  return shiftOn(cfg,n);
+  if(isFree(cfg,n))return plantHoliday(n)?'HOL':'OFF';
+  return leaveOn(cfg,n)?'L':shiftOn(cfg,n);
 }
-function leaveDays(cfg,from,to){var d=[];for(var n=from;n<=to;n++)if(!isOff(cfg,n)&&(!plantHoliday(n)||cfg.worked.indexOf(n)>=0))d.push(n);return d}
-// Comp off is earned on a worked plant holiday and used later in the same year.
+function leaveDays(cfg,from,to){var d=[];for(var n=from;n<=to;n++)if(!isFree(cfg,n))d.push(n);return d}
+// The shift running at this minute. It can belong to the day before.
+function nowOn(cfg,n,min){
+  for(var d=n-1;d<=n;d++){
+    var s=status(cfg,d),t=s==='G'?cfg.g:HOURS[s];if(!t)continue;
+    var end=t[1]<=t[0]?t[1]+1440:t[1],m=min+(n-d)*1440;
+    if(m>=t[0]&&m<end)return {day:d,shift:s,end:clock(t[1]),next:end>1440};
+  }
+  return null;
+}
+// Comp off is earned on a worked holiday and used later in the same year.
+// Each leave takes the earliest one still free that was earned before it.
+function yearOf(n){return iso(n).slice(0,4)}
+function compList(cfg,y){
+  var r=cfg.worked.filter(function(n){return works(cfg,n)&&yearOf(n)===String(y)&&!leaveOn(cfg,n)}).sort(function(a,b){return a-b}).map(function(n){return {day:n,leave:null}});
+  cfg.leaves.filter(function(l){return l.comp&&yearOf(l.from)===String(y)&&leaveDays(cfg,l.from,l.to).length}).sort(function(a,b){return a.from-b.from}).forEach(function(l){
+    var e=r.filter(function(x){return !x.leave&&x.day<l.from})[0];if(e)e.leave=l});
+  return r;
+}
+// How many a new leave can use without taking one from a leave already saved.
 function compFree(cfg,from){
-  var y=iso(from).slice(0,4);
-  var got=cfg.worked.filter(function(n){return iso(n).slice(0,4)===y&&n<from}).length;
-  var used=cfg.leaves.filter(function(l){return l.comp&&iso(l.from).slice(0,4)===y}).length;
-  return Math.max(0,got-used);
+  var list=compList(cfg,yearOf(from)),used=list.filter(function(e){return e.leave}).map(function(e){return e.leave.from});
+  return Math.max(0,Math.min.apply(null,[from].concat(used.filter(function(u){return u>=from})).map(function(t){
+    return list.filter(function(e){return e.day<t}).length-used.filter(function(u){return u<=t}).length})));
 }
+function usesComp(cfg,l){return !!l.comp&&(cfg.leaves.indexOf(l)<0||compList(cfg,yearOf(l.from)).some(function(e){return e.leave===l}))}
+// Reminder times are minutes from the same start as day numbers. The ready choices are at 9 am.
+var BEFORE={'1d':1,'2d':2,'1w':7};
+function remindAt(l){if(!l.rem)return null;if(l.rem.k==='own')return l.rem.at;return (l.from-BEFORE[l.rem.k])*1440+540}
 function long(n){var d=iso(n).split('-');return DAYS[wd(n)]+', '+(+d[2])+' '+MONTHS[d[1]-1]+' '+d[0]}
 function short(n){var d=iso(n).split('-');return (+d[2])+' '+MONTHS[d[1]-1].slice(0,3)}
+function dayShort(n){return DAYS[wd(n)].slice(0,3)+' '+short(n)}
 function shiftsIn(cfg,days){var s=[];days.forEach(function(n){var x=shiftOn(cfg,n);if(s.indexOf(x)<0)s.push(x)});return s}
 function plural(k,w){return k+' '+w+(k===1?'':'s')}
 function email(cfg,l){
   var d=leaveDays(cfg,l.from,l.to),s=shiftsIn(cfg,d),one=l.from===l.to;
-  return 'Subject: Leave request, '+(one?long(l.from):long(l.from)+' to '+long(l.to))+'\n\nDear Sir/Madam,\n\nI request leave '+(one?'on '+long(l.from):'from '+long(l.from)+' to '+long(l.to))+'. This covers '+(openWeeks(cfg,l.from,l.to).length?'up to ':'')+plural(d.length,'working day')+' in '+shiftWords(s)+'.'+(l.comp?' Please use 1 comp off for this leave.':'')+'\n\nPlease approve.\n\nRegards,\n[Your name]';
+  return 'Subject: Leave request, '+(one?long(l.from):long(l.from)+' to '+long(l.to))+'\n\nDear Sir/Madam,\n\nI request leave '+(one?'on '+long(l.from):'from '+long(l.from)+' to '+long(l.to))+'. This covers '+(openWeeks(cfg,l.from,l.to).length?'up to ':'')+plural(d.length,'working day')+' in '+shiftWords(s)+'.'+(usesComp(cfg,l)?' Please use 1 comp off for this leave.':'')+'\n\nPlease approve.\n\nRegards,\n[Your name]';
+}
+// Reads saved answers from version 2 or 3. Returns null if the shift itself is unreadable.
+// lost is true when some other part was damaged and had to be left out.
+// told is false while the worker has not yet accepted an earlier message about that.
+function readSaved(text){
+  var c,lost=false;try{c=JSON.parse(text)}catch(e){return null}
+  function obj(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
+  function int(x,a,b){return typeof x==='number'&&Math.floor(x)===x&&x>=a&&x<=b}
+  function day(x){return int(x,LOW,HIGH)}
+  function week(x){return int(x,weekOf(LOW),weekOf(HIGH))}
+  function order(o){return Array.isArray(o)&&o.length===3&&o.every(function(x){return typeof x==='string'&&x.length===1})&&(o.join('')==='GGG'||o.slice().sort().join('')==='ABC')}
+  function off(x){return x===null||int(x,0,6)}
+  function list(x,ok){if(x===undefined)return [];if(!Array.isArray(x)){lost=true;return []}var r=x.filter(ok);if(r.length!==x.length)lost=true;return r}
+  function map(x,ok){var r={};if(x===undefined)return r;if(!obj(x)){lost=true;return r}Object.keys(x).forEach(function(k){if(week(+k)&&ok(x[k]))r[+k]=x[k];else lost=true});return r}
+  if(!obj(c)||!order(c.order)||!week(c.week))return null;
+  var r={order:c.order,week:c.week,g:null,off:null,offFrom:0,took:int(c.took,1,1e9)?c.took:0};
+  if(c.g){if(Array.isArray(c.g)&&int(c.g[0],0,1439)&&int(c.g[1],0,1439)&&c.g[0]!==c.g[1])r.g=[c.g[0],c.g[1]];else lost=true}
+  if(c.off!==undefined&&c.off!==null){if(int(c.off,0,6)&&int(c.offFrom,0,weekOf(HIGH))){r.off=c.off;r.offFrom=c.offFrom}else lost=true}
+  r.reps=list(c.reps,function(x){return obj(x)&&week(x.week)&&off(x.off)}).sort(function(a,b){return a.week-b.week});
+  r.offs=map(c.offs,function(x){return x==='N'||off(x)});
+  r.swaps=map(c.swaps,function(x){return typeof x==='string'&&x.length===1&&'ABCG'.indexOf(x)>=0});
+  r.moves=list(c.moves,function(m){return obj(m)&&week(m.week)&&order(m.order)}).sort(function(a,b){return a.week-b.week});
+  r.worked=list(c.worked,day).filter(function(n,i,a){return a.indexOf(n)===i});
+  r.leaves=list(c.leaves,function(l){return obj(l)&&day(l.from)&&day(l.to)&&l.to>=l.from&&l.to-l.from<=60}).map(function(l){
+    var x={from:l.from,to:l.to,comp:l.comp===true},m=l.rem;
+    if(m!==undefined&&m!==null){if(obj(m)&&Object.prototype.hasOwnProperty.call(BEFORE,m.k))x.rem={k:m.k};else if(obj(m)&&m.k==='own'&&int(m.at,LOW*1440,l.from*1440-1))x.rem={k:'own',at:m.at};else lost=true}
+    return x}).sort(function(a,b){return a.from-b.from}).reduce(function(a,l){if(a.length&&l.from<=a[a.length-1].to)lost=true;else a.push(l);return a},[]);
+  return {cfg:r,lost:lost,told:c.lost!==true};
 }
 </script>
 <script id="ui">
 'use strict';
-var KEY='shift-app-sample-2',mem=null;
+var KEY='shift-app-sample-2',COPY=KEY+'-damaged',cfg=null,noSave=false,lost=false,bad=false,copied=false;
 try{localStorage.removeItem('shift-app-sample')}catch(e){}
-function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return mem}}
-function save(){mem=cfg;try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
+function boot(){
+  var t=null,r;cfg=null;bad=false;
+  try{t=localStorage.getItem(KEY)}catch(e){}
+  if(t===null||t==='null')return;
+  r=readSaved(t);
+  if(r){cfg=r.cfg;lost=r.lost||!r.told}else bad=true;
+  // Keep the damaged answers. Later saves must not be the end of them.
+  copied=false;if(bad||r.lost)try{localStorage.setItem(COPY,t);copied=true}catch(e){}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(lost?Object.assign({},cfg,{lost:true}):cfg));noSave=false}catch(e){noSave=true}}
 function todayNum(){var d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5}
-var cfg=load();if(cfg){cfg.moves=cfg.moves||[];cfg.swaps=cfg.swaps||{}}
-var chgw=0,only=false,chgs='',today=todayNum(),view=cfg?'date':'start',sel=today,draft={},began=0,ym=iso(today).slice(0,7),form={from:'',to:'',comp:false},shown=-1,msg='',offw=0,back='date',every=false;
-var main=document.getElementById('main'),nav=document.getElementById('nav');
-function dateBox(id,v,label,cls){var d=v&&v.split('-');return '<div class="dt'+cls+'"><span>'+(v?(+d[2])+' '+MONTHS[d[1]-1].slice(0,3)+' '+d[0]:'Choose a date')+'</span><input type="date" id="'+id+'" aria-label="'+label+'" value="'+v+'"></div>'}
+function minNow(){var d=new Date();return d.getHours()*60+d.getMinutes()}
+function stamp(){return todayNum()*1440+minNow()}
+boot();
+function emptyForm(){return {from:'',to:'',comp:false,rem:{k:'',d:'',t:''}}}
+var chgw=0,only=false,chgs='',today=todayNum(),view=cfg?'date':bad?'bad':'start',sel=today,draft={},began=0,ym=iso(today).slice(0,7),form=emptyForm(),shown=null,offw=0,back='date',pick=null,offOpen=false,remFrom=0,remForm=null;
+var say='',undoTo=null,prev=null,drawn='',seen='';
+var $=function(id){return document.getElementById(id)},main=$('main'),nav=$('nav');
+// Say what happened, outside the part of the page that is redrawn. undo offers to put the old answers back.
+function tell(text,undo){say=text;undoTo=undo?prev:null}
+function dateBox(id,v,label,cls){var d=v&&v.split('-');return '<div class="dt'+cls+'"><span>'+(v?(+d[2])+' '+MONTHS[d[1]-1].slice(0,3)+' '+d[0]:'Choose a date')+'</span><input type="date" id="'+id+'" aria-label="'+label+'" min="'+iso(LOW)+'" max="'+iso(HIGH)+'" value="'+v+'"></div>'}
+function timeBox(id,v){var o='<option value="">Choose time</option>';for(var m=0;m<1440;m+=15)o+='<option value="'+m+'"'+(v===m?' selected':'')+'>'+clock(m)+'</option>';return '<select id="'+id+'">'+o+'</select>'}
 function week0(n){return n-wd(n)}
 function firstDay(w){return w*7-4}
 function range(w){return short(firstDay(w))+' to '+short(firstDay(w)+6)}
 function offText(w){var o=offOf(cfg,w);return o===null?'Not set yet':o==='N'?'No off this week':DAYS[o]+' '+short(firstDay(w)+o)}
 function offShort(w){var o=offOf(cfg,w);return o===null?'Off not set':o==='N'?'No off':'Off '+DAYS[o].slice(0,3)}
+function dates(l){return (l.from===l.to?short(l.from):short(l.from)+' to '+short(l.to))+' '+iso(l.to).slice(0,4)}
 function choice(s,act){return '<button class="choice '+s+'" data-act="'+act+'" data-v="'+s+'"><b class="cond">'+s+'</b><span>'+TIME[s]+'</span></button>'}
+function when(m){return long(Math.floor(m/1440))+', '+clock(m%1440)}
+function nightOf(d,end){return 'Night of '+dayShort(d)+', ends '+dayShort(d+1)+', '+end}
+function kindOff(n,s){return s==='HOL'?'off, '+eventsOn(n)[0].kind:s==='OFF'?'weekly off':s==='L'?'leave':s==='G'?'day shift':'shift '+s}
+function names(n){return eventsOn(n).map(function(e){return e.name}).join(', ')}
+// Reminder fields, used while planning a leave and for a saved leave.
+function remOf(r){if(!r.k)return null;if(r.k!=='own')return {k:r.k};return r.d&&r.t!==''?{k:'own',at:num(r.d)*1440+(+r.t)}:null}
+function remBad(r,from){
+  if(!r.k)return '';var m=remOf(r);if(!m)return 'Choose the date and time of your reminder.';
+  m=remindAt({from:from,rem:m});
+  return m>=from*1440?'Choose a reminder before the first day of leave.':m<=stamp()?'This reminder time has already passed. Choose another.':'';
+}
+function remBox(r,from){
+  var e=remBad(r,from),m=remOf(r);
+  return '<label for="rk">Remind me</label><select id="rk">'+[['','No reminder'],['1d','1 day before'],['2d','2 days before'],['1w','1 week before'],['own','My own date and time']].map(function(o){return '<option value="'+o[0]+'"'+(r.k===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'+(r.k==='own'?'<label for="rd">Reminder date</label>'+dateBox('rd',r.d,'Reminder date',' box')+'<label for="rt">Reminder time</label>'+timeBox('rt',r.t===''?null:+r.t):'')+(e?'<p class="msg err" role="alert">'+e+'</p>':m?'<p class="msg">'+when(remindAt({from:from,rem:m}))+'</p>':'')+(r.k?'<p class="soft small">'+CANNOT+'</p>':'');
+}
+var CANNOT='This web sample shows the reminder when you open it. It cannot alert you while it is closed.';
+// A leave shows on the Shifts tab from its reminder time until its first day ends.
+function dueLeaves(){var t=stamp();return cfg.leaves.filter(function(l){var m=remindAt(l);return m!==null&&m<=t&&today<=l.from&&leaveDays(cfg,l.from,l.to).length})}
+function dueText(l){var k=l.from-today;return k===0?'Leave starts today':k===1?'Leave tomorrow':'Leave in '+k+' days'}
+function festNote(from,to){var r=[];[yearOf(from),yearOf(to)].forEach(function(y){if(festMissing(y)&&r.indexOf(y)<0)r.push(y)});return r.map(function(y){return y+' festival dates not added yet.'}).join(' ')}
+function bars(){
+  var o='',r=nowOn(cfg,today,minNow());
+  if(r&&(sel===today||sel===r.day))o+='<div class="bar"><b>On shift now: '+(r.shift==='G'?'day shift':r.shift)+', ends '+r.end+'</b>'+(r.next?nightOf(r.day,r.end):'')+'</div>';
+  dueLeaves().forEach(function(l){o+='<div class="bar"><b>'+dueText(l)+'</b>'+dates(l)+'</div>'});
+  return o;
+}
 var V={
 start:function(){return '<div class="pad"><h1>See your shift on any date</h1><p>Answer 2 questions. Your full calendar will be ready.</p><button class="primary" data-act="begin">Start</button><p class="soft small" style="margin-top:20px">This is a sample for testing. Nothing you enter leaves this phone.</p></div>'},
-q1:function(){return '<div class="pad"><p class="soft">Question 1 of 2</p><h1>What is your shift this week?</h1><p>Sunday '+short(week0(today))+' to Saturday '+short(week0(today)+6)+'</p></div><div class="stack">'+choice('A','now')+choice('B','now')+choice('C','now')+'<button class="choice G" data-act="dayshift"><b class="cond">G</b><span>Day shift, same every week</span></button></div>'},
-q2:function(){return '<div class="pad"><p class="soft">Question 2 of 2</p><h1>What is your shift next week?</h1><p>Sunday '+short(week0(today)+7)+' to Saturday '+short(week0(today)+13)+'</p></div><div class="stack">'+['A','B','C'].filter(function(s){return s!==draft.now}).map(function(s){return choice(s,'next')}).join('')+'</div><div class="pad" style="padding-top:0"><button class="plain" data-act="begin">Go back</button></div>'},
+bad:function(){return '<div class="pad"><h1>Your saved answers could not be read</h1><p>Nothing has been deleted. Try again first. If that does not work, start again with new answers.</p><button class="primary" data-act="retry">Try again</button><div class="gap"></div><button class="second" data-act="fresh">Start again</button><p class="soft small">'+(copied?'A copy of the old answers stays on this phone.':'New answers will replace the old ones.')+'</p></div>'},
+q1:function(){var b=week0(draft.base);return '<div class="pad"><p class="soft">Question 1 of 2</p><h1>What is your shift this week?</h1><p>Sunday '+short(b)+' to Saturday '+short(b+6)+'</p></div><div class="stack">'+choice('A','now')+choice('B','now')+choice('C','now')+'<button class="choice G" data-act="dayshift"><b class="cond">G</b><span>Day shift, same every week</span></button></div>'},
+q2:function(){var b=week0(draft.base)+7;return '<div class="pad"><p class="soft">Question 2 of 2</p><h1>What is your shift next week?</h1><p>Sunday '+short(b)+' to Saturday '+short(b+6)+'</p></div><div class="stack">'+['A','B','C'].filter(function(s){return s!==draft.now}).map(function(s){return choice(s,'next')}).join('')+'</div><div class="pad" style="padding-top:0"><button class="plain" data-act="begin">Go back</button></div>'},
 gtime:function(){
-  function list(id,v){var o='<option value="">Choose time</option>';for(var m=0;m<1440;m+=15)o+='<option value="'+m+'"'+(v===m?' selected':'')+'>'+clock(m)+'</option>';return '<select id="'+id+'">'+o+'</select>'}
   var g=draft.g||[null,null],ok=g[0]!==null&&g[1]!==null&&g[0]!==g[1];
-  return '<div class="pad"><h1>Day shift timing</h1><p>Choose your start and end time.</p><label for="gs">Start</label>'+list('gs',g[0])+'<label for="ge">End</label>'+list('ge',g[1])+(g[0]!==null&&g[0]===g[1]?'<p class="msg err">Start and end are the same. Change one of them.</p>':'')+'<div style="height:18px"></div><button class="primary" data-act="gsave"'+(ok?'':' disabled')+'>Save timing</button><div style="height:12px"></div><button class="second" data-act="glater">I will add timing later</button><button class="plain" data-act="gback">Go back</button></div>'},
+  return '<div class="pad"><h1>Day shift timing</h1><p>Choose your start and end time.</p><label for="gs">Start</label>'+timeBox('gs',g[0])+'<label for="ge">End</label>'+timeBox('ge',g[1])+(g[0]!==null&&g[0]===g[1]?'<p class="msg err" role="alert">Start and end are the same. Change one of them.</p>':'')+'<div style="height:18px"></div><button class="primary" data-act="gsave"'+(ok?'':' disabled')+'>Save timing</button><div class="gap"></div>'+(cfg&&cfg.g?'':'<button class="second" data-act="glater">I will add timing later</button>')+'<button class="plain" data-act="gback">Go back</button></div>'},
 chg:function(){
-  var f=firstDay(chgw),list=cfg.moves.map(function(m){return [m.week,'From '+short(firstDay(m.week))+': '+(m.order[0]==='G'?'day shift':m.order.join(', ')+' in turn'),'m']}).concat(Object.keys(cfg.swaps).map(function(k){return [+k,range(+k)+' only: '+shiftWords([cfg.swaps[k]]),'s']})).sort(function(a,b){return a[0]-b[0]});
-  return '<div class="pad"><h1>Change shift</h1><p>Week of '+range(chgw)+'</p><div class="days"><button data-act="mode" data-v="0" aria-pressed="'+!only+'"'+(only?'':' class="on"')+'>From this week on</button><button data-act="mode" data-v="1" aria-pressed="'+only+'"'+(only?' class="on"':'')+'>Only this week</button></div><p>Which shift are you moving to?</p></div><div class="stack">'+['A','B','C'].map(function(s){return choice(s,'chgto')}).join('')+'<button class="choice G" data-act="chgto" data-v="G"><b class="cond">G</b><span>Day shift</span></button></div><div class="pad" style="padding-top:0"><button class="plain" data-act="date">Go back</button></div>'+(list.length?'<h2>Your shift changes</h2><ul class="list">'+list.map(function(x){return '<li><b>'+x[1]+'</b><br><button class="plain" data-act="undo'+x[2]+'" data-v="'+x[0]+'">Remove</button></li>'}).join('')+'</ul>':'')},
+  var list=cfg.moves.map(function(m){return [m.week,'From '+short(firstDay(m.week))+': '+(m.order[0]==='G'?'day shift':m.order.join(', ')+' in turn'),'m']}).concat(Object.keys(cfg.swaps).map(function(k){return [+k,range(+k)+' only: '+shiftWords([cfg.swaps[k]]),'s']})).sort(function(a,b){return a[0]-b[0]});
+  return '<div class="pad"><h1>Change shift</h1><p>Week of '+range(chgw)+'</p><div class="days"><button data-act="mode" data-v="0" aria-pressed="'+!only+'"'+(only?'':' class="on"')+'>From this week on</button><button data-act="mode" data-v="1" aria-pressed="'+only+'"'+(only?' class="on"':'')+'>Only this week</button></div><p>Which shift are you moving to?</p></div><div class="stack">'+['A','B','C'].map(function(s){return choice(s,'chgto')}).join('')+'<button class="choice G" data-act="chgto" data-v="G"><b class="cond">G</b><span>Day shift</span></button></div><div class="pad" style="padding-top:0"><button class="plain" data-act="date">Go back</button></div>'+(list.length?'<h2>Your shift changes</h2><ul class="list">'+list.map(function(x){return '<li><b>'+x[1]+'</b><br><button class="plain" data-act="undo'+x[2]+'" data-v="'+x[0]+'" aria-label="Remove '+x[1]+'">Remove</button></li>'}).join('')+'</ul>':'')},
 chg2:function(){return '<div class="pad"><h1>And the week after?</h1><p>'+range(chgw+1)+'</p></div><div class="stack">'+['A','B','C'].filter(function(s){return s!==chgs}).map(function(s){return choice(s,'chgnext')}).join('')+'</div><div class="pad" style="padding-top:0"><button class="plain" data-act="chgback">Go back</button></div>'},
-ready:function(){return '<div class="pad"><h1>Your calendar is ready</h1><p>Weekly off is optional. You can choose it for each week, any time.</p><button class="primary" data-act="later">I will confirm later</button><div style="height:12px"></div><button class="second" data-act="pickoff">Choose my weekly off now</button><button class="plain" data-act="'+(draft.day?'dayshift':'now')+'" data-v="'+draft.now+'">Go back</button></div>'},
+ready:function(){return '<div class="pad"><h1>Your calendar is ready</h1><p><b>'+(draft.day?'Day shift every week.':'This week '+draft.now+', next week '+draft.next+', then '+orderFrom(draft.now,draft.next)[2]+'.')+'</b></p><p>Weekly off is optional. You can choose it for each week, any time.</p><button class="primary" data-act="later">I will confirm later</button><div class="gap"></div><button class="second" data-act="pickoff">Choose my weekly off now</button><button class="plain" data-act="'+(draft.day?'dayshift':'now')+'" data-v="'+draft.now+'">Go back</button></div>'},
 off:function(){
-  var o=offOf(cfg,offw),f=firstDay(offw);
-  return '<div class="pad"><h1>Weekly off</h1><p>Week of '+range(offw)+', shift '+shiftOn(cfg,f)+'</p><label class="check"><input type="checkbox" id="every"'+(every?' checked':'')+'>Use the same day every week from '+short(f)+'</label><div class="days">'+DAYS.map(function(d,i){return '<button data-act="off" data-v="'+i+'"'+(o===i?' class="on" aria-pressed="true"':'')+'>'+d+'<span>'+short(f+i)+'</span></button>'}).join('')+'<button data-act="off" data-v="N"'+(o==='N'?' class="on" aria-pressed="true"':'')+'>No off<span>this week</span></button></div><button class="second" data-act="unset">I will confirm later</button>'+(cfg.off!==null?'<button class="plain" data-act="stop">Stop using '+DAYS[cfg.off]+' every week</button><br>':'')+'<button class="plain" data-act="back">Go back</button></div>'},
+  var o=offOf(cfg,offw),f=firstDay(offw),r=repOf(cfg,offw);
+  function b(v,big,small){return '<button data-act="offpick" data-v="'+v+'" aria-pressed="'+(pick===v)+'"'+(pick===v?' class="on"':'')+'>'+big+'<span>'+small+'</span></button>'}
+  return '<div class="pad"><h1>Weekly off</h1><p>Week of '+range(offw)+', '+shiftWords([shiftOn(cfg,f)])+'<br>Now: <b>'+offText(offw)+(o!==null&&o!=='N'?(o===r?', every week':', this week only'):'')+'</b></p><p>Tap a day.</p><div class="days pickday">'+DAYS.map(function(d,i){return b(i,short(f+i),d)}).join('')+b('N','No off','this week')+'</div>'+(pick===null?'':'<div id="how"><button class="primary" data-act="offone">This week only</button><div class="gap"></div>'+(pick==='N'?'':'<button class="primary" data-act="offall">Every week from here</button><div class="gap"></div>')+'</div>')+(o===null?'':'<button class="second" data-act="unset">I will confirm later</button>')+(r===null?'':'<button class="plain" data-act="stop">Stop '+DAYS[r]+' every week from '+short(f)+'</button><br>')+'<button class="plain" data-act="offback">Go back</button></div>'},
 date:function(){
-  var s=status(cfg,sel),w=weekOf(sel),f0=firstDay(w),base=shiftOn(cfg,sel),h=plantHoliday(sel),f=festival(sel),t,big;
-  if(s==='OFF'){big='Off';t='Weekly off'}else if(s==='HOL'){big='Off';t=h}else if(s==='L'){big='Leave';t='Planned'}else{big=s;t=timeOf(cfg,s)}
+  var s=status(cfg,sel),w=weekOf(sel),f0=firstDay(w),base=shiftOn(cfg,sel),ev=eventsOn(sel),hol=ev.filter(function(e){return e.off})[0],lv=leaveOn(cfg,sel),t='',big,v=' data-v="'+sel+'"';
+  if(s==='OFF')big='Weekly OFF';else if(s==='HOL'){big=hol.name;t=hol.kind===hol.name?'':hol.kind}else if(s==='L'){big='Leave';t='Planned'}else{big=s;t=timeOf(cfg,s)}
   // The band keeps the shift colour of the whole week, even on an off day.
-  var out='<section class="answer '+base+'"><div class="datebar" style="margin-top:0"><button data-act="wk" data-v="-1" aria-label="Week before">&lsaquo;</button>'+dateBox('pick',iso(sel),'Choose a date','')+'<button data-act="wk" data-v="1" aria-label="Week after">&rsaquo;</button></div><div aria-live="polite"><p class="day">'+(sel===today?'Today, ':'')+DAYS[wd(sel)]+'</p><div class="now"><p class="letter cond'+(big.length>1?' word':'')+'">'+big+'</p><p class="time">'+t+'</p></div>';
-  if(s==='C')out+='<p class="note">Starts 10 pm on this date. Ends 6 am the next day.</p>';
-  if(h&&s!=='HOL')out+='<p class="note">Plant holiday: '+h+'</p>';
-  if(f)out+='<p class="note">Festival: '+f+'. Not a plant holiday.</p>';
-  out+='</div><div class="strip">';
-  for(var i=0;i<7;i++){var n=f0+i,x=status(cfg,n),off=x==='OFF'||x==='HOL';
-    out+='<button data-act="pick" data-v="'+n+'" class="'+(off?'o':'')+(n===today?' t':'')+'" aria-pressed="'+(n===sel)+'" aria-label="'+long(n)+', '+(off?'off':x==='L'?'leave':'shift '+x)+'">'+DAYS[i].slice(0,3)+'<b>'+(+iso(n).slice(8))+'</b><i>'+(off?'OFF':x==='L'?'Leave':x)+'</i></button>'}
-  out+='</div></section><button class="offrow" data-act="chg" data-v="'+w+'"><span>Shift this week<b>'+(base==='G'?'Day shift (G)':'Shift '+base)+'</b></span><span class="link">Change</span></button><button class="offrow" data-act="setoff" data-v="'+w+'"><span>Weekly off this week<b>'+offText(w)+'</b></span><span class="link">'+(offOf(cfg,w)===null?'Choose':'Change')+'</span></button><div class="pad" style="padding-top:16px">';
-  if(h&&s!=='OFF')out+=(cfg.worked.indexOf(sel)<0?'<p>If you work on this holiday, you get 1 comp off.</p><button class="second" data-act="work">I will work this day</button>':'<p>1 comp off added. Use it by 31 December.</p><button class="plain" data-act="work">I will not work this day</button>');
-  else out+='<button class="primary" data-act="leavehere">Plan leave from '+short(sel)+'</button>';
-  if(sel!==today)out+='<button class="plain" data-act="today">Go to today</button>';
+  var out=bars()+'<section class="answer '+base+'"><div class="datebar"><button data-act="pick" data-k="prev" data-v="'+clamp(sel-7)+'" aria-label="Week before">&lsaquo;</button>'+dateBox('pick',iso(sel),'Choose a date','')+'<button data-act="pick" data-k="next" data-v="'+clamp(sel+7)+'" aria-label="Week after">&rsaquo;</button></div><h1 class="day">'+(sel===today?'Today, ':'')+DAYS[wd(sel)]+'</h1><div class="now"><p class="letter cond'+(big.length>1?' word':'')+'">'+big+'</p>'+(t?'<p class="time">'+t+'</p>':'')+'</div>';
+  if(s==='C')out+='<p class="note">'+nightOf(sel,'6 am')+'</p>';
+  if(s==='HOL'&&isOff(cfg,sel))out+='<p class="note">Also your off day this week.</p>';
+  ev.forEach(function(e){if(s!=='HOL'||!e.off)out+='<p class="fest">'+e.name+'</p>'+(e.kind===e.name?'':e.kind)});
+  if(festNote(f0,f0+6))out+='<p class="note">'+festNote(f0,f0+6)+'</p>';
+  out+='<div class="strip">';
+  for(var i=0;i<7;i++){var n=f0+i,x=status(cfg,n),off=x==='OFF'||x==='HOL',nm=names(n);
+    out+='<button data-act="pick" data-v="'+n+'" class="'+(off?'o':'')+(n===today?' t':'')+'" aria-pressed="'+(n===sel)+'"'+(n===today?' aria-current="date"':'')+' aria-label="'+long(n)+', '+kindOff(n,x)+(nm?', '+nm:'')+'">'+DAYS[i].slice(0,3)+'<b>'+(+iso(n).slice(8))+'</b><i class="cond'+(x==='HOL'||x==='L'?' nm':'')+'">'+(x==='HOL'?eventsOn(n)[0].short.replace(' ','<br>'):x==='OFF'?'OFF':x==='L'?'Leave':x)+'</i></button>'}
+  out+='</div></section><button class="offrow" data-act="chg" data-v="'+w+'"><span>Shift this week<b>'+(base==='G'?'Day shift (G)':'Shift '+base)+'</b></span><span class="link">Change</span></button><button class="offrow" data-act="setoff" data-v="'+w+'"><span>Off day this week<b>'+offText(w)+'</b></span><span class="link">'+(offOf(cfg,w)===null?'Choose':'Change')+'</span></button><div class="pad" style="padding-top:16px">';
+  if(hol&&works(cfg,sel)){
+    var c=compList(cfg,yearOf(sel)).filter(function(e){return e.day===sel})[0];
+    out+='<p>'+(!c?'You planned leave on this day, so no comp off is added.':c.leave?'1 comp off added. Your leave on '+short(c.leave.from)+' uses it.':'1 comp off added. Use it by 31 December.')+'</p><button class="plain" data-act="work"'+v+'>I will not work this day</button><br>';
+  }else if(hol)out+=lv?'<p>This holiday is inside your planned leave. It is not counted as leave.</p>':'<p>If you work on this holiday, you get 1 comp off.</p><button class="second" data-act="work"'+v+'>I will work this day</button>';
+  if(lv)out+='<button class="second" data-act="seeleave" data-v="'+lv.from+'">See this leave</button>';
+  else if(!hol)out+='<button class="primary" data-act="leavehere"'+v+'>Plan leave from '+short(sel)+'</button>';
+  if(sel!==today)out+='<button class="plain" data-act="today">Go to today</button><br>';
   if(base==='G')out+='<button class="plain" data-act="gedit">'+(cfg.g?'Change':'Add')+' day shift timing</button>';
   out+='</div><h2>Next weeks</h2>';
-  for(i=1;i<=6;i++){var k=w+i,y=shiftOn(cfg,firstDay(k));out+='<button class="week '+y+'" data-act="go" data-v="'+firstDay(k)+'"><b class="cond">'+y+'</b><span>'+range(k)+'</span><span>'+offShort(k)+'</span></button>'}
+  for(i=1;i<=6;i++){var k=w+i,y=shiftOn(cfg,firstDay(k));if(firstDay(k)>HIGH)break;out+='<button class="week '+y+'" data-act="go" data-v="'+firstDay(k)+'"><b class="cond">'+y+'</b><span>'+range(k)+'</span><span>'+offShort(k)+'</span></button>'}
   return out+'<div class="pad"><button class="plain" data-act="about">About this sample</button></div>'},
 month:function(){
   var y=+ym.slice(0,4),m=+ym.slice(5),first=num(ym+'-01'),count=new Date(Date.UTC(y,m,0)).getUTCDate(),list='';
   var out='<div class="monthbar"><button data-act="mon" data-v="-1" aria-label="Month before">&lsaquo;</button><h1>'+MONTHS[m-1]+' '+y+'</h1><button data-act="mon" data-v="1" aria-label="Month after">&rsaquo;</button></div><div class="grid">'+DAYS.map(function(d){return '<div class="h">'+d.slice(0,2)+'</div>'}).join('');
   for(var b=0;b<wd(first);b++)out+='<div></div>';
-  for(var i=0;i<count;i++){var n=first+i,s=status(cfg,n),h=plantHoliday(n),f=festival(n),off=s==='OFF'||s==='HOL';
-    out+='<button class="cell '+(off?'OFF':s)+(n===today?' today':'')+'" data-act="go" data-v="'+n+'" aria-label="'+long(n)+', '+(off?'off':s==='L'?'leave':'shift '+s)+(h||f?', '+(h||f):'')+'">'+(i+1)+(h?'<i class="mark h"></i>':f?'<i class="mark f"></i>':'')+'<b class="cond'+(off?' s':'')+'">'+(off?'OFF':s)+'</b></button>';
-    if(h||f)list+='<li><b>'+short(n)+'</b> '+(h||f)+'<br><span class="soft small">'+(h?'Plant holiday':'Festival, not a plant holiday')+'</span></li>'}
-  out+='</div><div class="key"><div><i class="mark h"></i>Plant holiday</div><div><i class="mark f"></i>Festival, not a plant holiday</div><div><b>L</b>Your leave</div></div>';
-  out+='<h2>Weekly off</h2><div class="offs">';
-  for(var w=weekOf(first);w<=weekOf(first+count-1);w++)out+='<button data-act="setoff" data-v="'+w+'"><span class="tag cond '+shiftOn(cfg,firstDay(w))+'">'+shiftOn(cfg,firstDay(w))+'</span><span>'+range(w)+'</span><b>'+offShort(w)+'</b></button>';
-  out+='</div>';
-  return out+(list?'<h2>Holidays this month</h2><ul class="list">'+list+'</ul>':'')+(y!==2027?'<p class="pad soft small">Festivals are added for 2027 only in this sample.</p>':'')},
-leave:function(){
-  var out='<div class="pad"><h1>Plan leave</h1><label for="from">First day</label>'+dateBox('from',form.from,'First day',' box')+'<label for="to">Last day</label>'+dateBox('to',form.to,'Last day',' box')+'';
-  if(form.from&&form.to){var a=num(form.from),b=num(form.to);
-    if(b<a)out+='<p class="msg err">The last day is before the first day. Change one of them.</p>';
-    else if(b-a>60)out+='<p class="msg err">Choose 60 days or fewer.</p>';
-    else if(cfg.leaves.some(function(l){return a<=l.to&&b>=l.from}))out+='<p class="msg err">You already planned leave on some of these dates. Choose other dates.</p>';
-    else{var d=leaveDays(cfg,a,b),open=openWeeks(cfg,a,b),free=compFree(cfg,a),c=form.comp&&free>0&&d.length>0?1:0;
-      if(!d.length)out+='<p class="msg">You are already off on these dates. You do not need leave.</p>';
-      else out+='<div class="sum"><div><span>Your shift</span><b>'+shiftsIn(cfg,d).join(', then ')+'</b></div><div><span>Days away</span><b>'+(b-a+1)+'</b></div><div><span>Leave needed</span><b>'+(open.length?'Up to ':'')+plural(d.length-c,'day')+'</b></div>'+(c?'<div><span>Comp off used</span><b>1</b></div>':'')+'</div><p class="soft small">Weekly off and plant holidays are not counted as leave.</p>'+(open.length?'<div class="ask"><p><b>Weekly off is not set for '+open.map(range).join(', ')+'.</b> If your off falls in this leave, you need fewer days.</p><button class="second" data-act="setoff" data-v="'+open[0]+'">Choose weekly off</button></div>':'')+(free?'<label class="check"><input type="checkbox" id="comp"'+(c?' checked':'')+'>Use 1 comp off (you have '+free+')</label>':'')+'<button class="primary" data-act="saveleave">Save leave</button>'}}
-  out+='<p class="msg" role="status">'+msg+'</p></div>';
-  if(cfg.leaves.length){out+='<h2>Your planned leave</h2><ul class="list">'+cfg.leaves.map(function(l,i){return '<li><b>'+(l.from===l.to?short(l.from):short(l.from)+' to '+short(l.to))+' '+iso(l.to).slice(0,4)+'</b><br><button class="plain" data-act="mail" data-v="'+i+'">'+(shown===i?'Hide email':'Show leave email')+'</button> <button class="plain" data-act="drop" data-v="'+i+'">Remove</button>'+(shown===i?'<pre id="mail">'+email(cfg,l)+'</pre><button class="primary" data-act="copy" data-v="'+i+'">Copy email</button><p class="soft small" style="margin-top:12px">Send it yourself. Apply in your company system too.</p>':'')+'</li>'}).join('')+'</ul>'}
+  for(var i=0;i<count;i++){var n=first+i,s=status(cfg,n),ev=eventsOn(n),hol=s==='HOL',nm=names(n);
+    out+='<button class="cell '+(hol||s==='OFF'?'OFF':s)+(n===today?' today" aria-current="date':'')+'" data-act="go" data-v="'+n+'" aria-label="'+long(n)+', '+kindOff(n,s)+(nm?', '+nm:'')+'"><span class="d">'+(i+1)+'</span>'+(ev.length&&!hol?'<span class="nm cond">'+(ev[0].off?ev[0].short.replace(' ','<br>'):ev[0].short)+'</span>':'')+'<b class="cond'+(hol?' hol w'+Math.max.apply(null,ev[0].short.split(' ').map(function(x){return x.length})):s==='OFF'?' s':'')+'">'+(hol?ev[0].short.replace(' ','<br>'):s)+'</b></button>';
+    ev.forEach(function(e){list+='<li><b>'+short(n)+': '+e.name+'</b>'+(e.kind===e.name?'':e.kind)+'</li>'})}
+  out+='</div>'+(list?'<h2>Holidays and festivals</h2><ul class="list names">'+list+'</ul>':'')+'<p class="pad" style="padding-top:14px">'+(festMissing(y)?y+' festival dates not added yet.<br>':'')+'<b>L</b> is your leave.</p>';
+  out+='<button class="offrow" data-act="offlist" aria-expanded="'+offOpen+'"><b>Weekly off, week by week</b><span class="link">'+(offOpen?'Hide':'Show')+'</span></button>';
+  if(offOpen){out+='<div class="offs">';
+    for(var w=weekOf(first);w<=weekOf(first+count-1);w++)out+='<button data-act="setoff" data-v="'+w+'"><span class="tag cond '+shiftOn(cfg,firstDay(w))+'">'+shiftOn(cfg,firstDay(w))+'</span><span>'+range(w)+'</span><b>'+offShort(w)+'</b></button>';
+    out+='</div>'}
   return out},
-about:function(){return '<div class="pad"><h1>About this sample</h1><p>This is a sample to test the screens. It is not the real app. It has no alarms.</p><p>Shift times and the 5 plant holidays come from one plant. Check your own roster before planning leave.</p><p>Weekly off is your choice. The app never fills it in unless you ask for the same day every week.</p><p>Festival dates are for 2027. Eid and Muharram dates may change.</p>'+(cfg.took?'<p><b>Setup took '+plural(cfg.took,'second')+'.</b></p>':'')+'<button class="primary" data-act="date">Back to my shift</button><h1 style="margin-top:36px">Next person</h1><p>This clears the answers and planned leave on this phone.</p><button class="plain err" data-act="reset">Clear and start again</button></div>'}
+leave:function(){
+  var out='<div class="pad"><h1>Plan leave</h1><label for="from">First day</label>'+dateBox('from',form.from,'First day',' box')+'<label for="to">Last day</label>'+dateBox('to',form.to,'Last day',' box');
+  if(form.from&&form.to){var a=num(form.from),b=num(form.to),e=formBad();
+    if(e)out+='<p class="msg err" role="alert">'+e+'</p>';
+    else{var d=leaveDays(cfg,a,b),open=openWeeks(cfg,a,b),free=compFree(cfg,a),wk=d.filter(function(n){return works(cfg,n)}),c=form.comp&&free>0&&d.length>0?1:0;
+      if(!d.length)out+='<p class="msg">You are already off on these dates. You do not need leave.</p>';
+      else out+='<div class="sum"><div><span>Your shift</span><b>'+shiftsIn(cfg,d).join(', then ')+'</b></div><div><span>Days away</span><b>'+(b-a+1)+'</b></div><div><span>Leave needed</span><b>'+(open.length&&d.length>c?'Up to ':'')+plural(d.length-c,'day')+'</b></div>'+(c?'<div><span>Comp off used</span><b>1</b></div>':'')+'</div><p class="soft small">Weekly off and holidays are not counted as leave'+(wk.length?', unless you chose to work':'')+'.</p>'+(wk.length?'<p>You chose to work on '+wk.map(short).join(', ')+', so it is counted. To change this, open that day in Shifts and tap <b>I will not work this day</b>.</p>':'')+(open.length&&d.length>c?'<div class="ask"><p><b>Weekly off is not set for '+open.map(range).join(', ')+'.</b> If your off falls in this leave, you need fewer days.</p><button class="second" data-act="setoff" data-v="'+open[0]+'">Choose weekly off</button></div>':'')+(free?'<label class="check"><input type="checkbox" id="comp"'+(c?' checked':'')+'>Use 1 comp off (you have '+free+')</label>':'')+remBox(form.rem,a)+'<button class="primary" data-act="saveleave"'+(remBad(form.rem,a)?' disabled':'')+'>Save leave</button>'}}
+  out+='</div>';
+  if(cfg.leaves.length)out+='<h2>Your planned leave</h2>'+(cfg.leaves.some(function(l){return l.rem})?'<p class="soft small" style="padding:0 20px">'+CANNOT+'</p>':'')+'<ul class="list">'+cfg.leaves.map(function(l){
+    var v='" data-v="'+l.from+'" aria-label="',on=' '+dates(l)+'"',need=leaveDays(cfg,l.from,l.to).length,m=remindAt(l);
+    return '<li id="leave-'+l.from+'" tabindex="-1"><b>'+dates(l)+'</b><br>'+(need?(l.comp?(usesComp(cfg,l)?'Uses 1 comp off.':'<span class="err">The comp off for this leave is no longer available. The email no longer asks for it.</span>')+'<br>':'')+(m===null?'':'Reminder: '+when(m)+'<br>')+'<button class="plain" data-act="mail'+v+(shown===l.from?'Hide':'Show')+' leave email,'+on+'>'+(shown===l.from?'Hide email':'Show leave email')+'</button> <button class="plain" data-act="rem'+v+'Change reminder,'+on+'>'+(m===null?'Add reminder':'Change reminder')+'</button> ':'You are already off on these dates now. No leave is needed.<br>')+'<button class="plain" data-act="drop'+v+'Remove leave,'+on+'>Remove</button>'+(need&&shown===l.from?'<pre id="mail">'+email(cfg,l)+'</pre><button class="primary" data-act="copy" data-v="'+l.from+'">Copy email</button><p class="soft small" style="margin-top:12px">Send it yourself. Apply in your company system too.</p>':'')+'</li>'}).join('')+'</ul>';
+  var years=[];cfg.worked.slice().sort(function(p,q){return p-q}).forEach(function(n){if(years.indexOf(yearOf(n))<0)years.push(yearOf(n))});
+  var comp=years.map(function(y){return compList(cfg,y).map(function(e){return '<li><b>Work on '+short(e.day)+' '+y+'</b><br>'+(e.leave?'Used for leave on '+short(e.leave.from):iso(today)>y+'-12-31'?'Not used. It ended on 31 December '+y:'Not used yet. Use by 31 December '+y)+'</li>'}).join('')}).join('');
+  return out+(comp?'<h2>Comp off</h2><ul class="list">'+comp+'</ul>':'')},
+rem:function(){var l=byFrom(remFrom);return '<div class="pad"><h1>Leave reminder</h1><p>Leave: '+dates(l)+'</p>'+remBox(remForm,l.from)+'<div class="gap"></div><button class="primary" data-act="saverem"'+(remBad(remForm,l.from)?' disabled':'')+'>Save reminder</button><button class="plain" data-act="leave">Go back</button></div>'},
+about:function(){return '<div class="pad"><h1>About this sample</h1><p>This is sample version 3, to test the screens. It is not the real app. It has no alarms.</p><p>Shift times and the 5 holidays come from one plant. Check your own roster before planning leave.</p><p>Weekly off is your choice. The app never fills it in unless you ask for the same day every week.</p><p>Festival dates are for 2027. Eid, Bakrid and Muharram dates may change.</p>'+(cfg.took?'<p><b>Setup took '+plural(cfg.took,'second')+'.</b></p>':'')+'<button class="primary" data-act="date">Back to my shift</button><h1 style="margin-top:36px">Next person</h1><p>This clears the answers and planned leave on this phone.</p><button class="plain err" data-act="reset">Clear and start again</button></div>'}
 };
+function byFrom(v){return cfg.leaves.filter(function(l){return l.from===+v})[0]}
+function formBad(){
+  var a=num(form.from),b=num(form.to);
+  return b<a?'The last day is before the first day. Change one of them.':b-a>59?'Choose 60 days or fewer.':cfg.leaves.some(function(l){return a<=l.to&&b>=l.from})?'You already planned leave on some of these dates. Choose other dates.':'';
+}
+function warnText(){return (noSave?'Your answers could not be saved on this phone. They will be lost when you close this page. ':'')+(lost?'Some saved answers could not be read and were left out. Check your shift changes, weekly off and leave. ':'')}
+// Changes only when the screen would change by itself: a new day, a shift that starts or ends, a reminder.
+function clockKey(){if(!cfg)return '';var r=nowOn(cfg,todayNum(),minNow());return todayNum()+'|'+(r?r.day+r.shift:'')+'|'+dueLeaves().length}
+function refresh(){var d=todayNum();if(d!==today){if(sel===today)sel=d;today=d}}
+function tick(){refresh();if(cfg&&(view==='date'||view==='month')&&clockKey()!==seen)draw()}
+function same(a,b){return a.dataset&&b.dataset&&(a.id?a.id===b.id:a.dataset.k?a.dataset.k===b.dataset.k:!!a.dataset.act&&a.dataset.act===b.dataset.act&&a.dataset.v===b.dataset.v)}
 function draw(top){
-  main.innerHTML=V[view]();
+  var old=document.activeElement,moved=drawn&&drawn!==view,html,w=warnText(),box=$('warn');
+  if(view==='rem'&&!byFrom(remFrom))view='leave';
+  html=V[view]();main.innerHTML=html;
   var tabs=[['date','Shifts'],['month','Month'],['leave','Leave']];
-  nav.hidden=!cfg||view==='off'||view==='gtime'||view==='chg'||view==='chg2';
+  nav.hidden=!cfg||['date','month','leave','about'].indexOf(view)<0;
   nav.innerHTML=tabs.map(function(t){return '<button data-act="'+t[0]+'"'+(view===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('');
+  if(box.dataset.t!==w){box.dataset.t=w;box.hidden=!w;box.innerHTML=w?w+(lost?'<br><button class="plain" data-act="okwarn">OK, I will check</button>':''):''}
+  $('say').hidden=!say;$('say').innerHTML=say?'<span>'+say+'</span>'+(undoTo?'<button class="plain" data-act="undo">Undo</button>':''):'';
+  $('live').textContent=view==='date'?long(sel)+', '+kindOff(sel,status(cfg,sel))+(names(sel)?', '+names(sel):''):'';
+  // Keep the screen reader's place: the same button if it is still there, else the heading.
+  var next=null;
+  if(old&&!moved)[].forEach.call(document.querySelectorAll('button,input,select'),function(x){if(!next&&same(old,x))next=x});
+  if(!next&&(moved||old&&old!==document.body&&!document.body.contains(old))){next=main.querySelector('h1');if(next)next.setAttribute('tabindex','-1')}
+  if(next)next.focus({preventScroll:true});
+  drawn=view;seen=clockKey();trail();
   if(top)window.scrollTo(0,0);
 }
-function finish(){cfg={order:draft.day?dayOrder():orderFrom(draft.now,draft.next),g:draft.day?draft.g||null:null,week:weekOf(today),off:null,offFrom:0,offs:{},moves:[],swaps:{},leaves:[],worked:[],took:Math.max(1,Math.round((Date.now()-began)/1000))};save();sel=today;view='date'}
+function finish(){cfg={order:draft.day?dayOrder():orderFrom(draft.now,draft.next),g:draft.day?draft.g||null:null,week:weekOf(draft.base),off:null,offFrom:0,reps:[],offs:{},moves:[],swaps:{},leaves:[],worked:[],took:Math.max(1,Math.round((Date.now()-began)/1000))};save();sel=today;view='date'}
+function keptText(k){return k.length?' Kept your own choice for '+k.slice(0,3).map(function(w){return range(w)+' ('+offShort(w)+')'}).join(', ')+(k.length>3?' and '+plural(k.length-3,'more week'):'')+'.':''}
+function compUsers(){return cfg.leaves.filter(function(l){return l.comp&&usesComp(cfg,l)})}
 var ACT={
-begin:function(){if(!began)began=Date.now();view='q1'},
+// Before 6 am the night shift of the day before is still running, so its week is "this week".
+begin:function(){if(!began)began=Date.now();draft.base=minNow()<360?today-1:today;view='q1'},
+retry:function(){boot();view=cfg?'date':bad?'bad':'start'},fresh:function(){view='start'},
+okwarn:function(){lost=false;save();return 1},
+undo:function(){if(!undoTo)return 1;cfg=JSON.parse(undoTo);save();tell('Undone.');if(view==='start')view='date';return 1},
 dayshift:function(){draft.day=true;view='gtime'},
-gsave:function(){if(cfg){cfg.g=draft.g;save();view='date'}else view='ready'},
-glater:function(){draft.g=null;if(cfg){cfg.g=null;save();view='date'}else view='ready'},
+gsave:function(){if(cfg){cfg.g=draft.g;save();tell('Timing saved.');view='date'}else view='ready'},
+glater:function(){draft.g=null;view=cfg?'date':'ready'},
 gback:function(){view=cfg?'date':'q1'},
 gedit:function(){draft={day:true,g:cfg.g?cfg.g.slice():null};view='gtime'},
 now:function(v){draft.day=false;draft.now=v;view='q2'},
@@ -280,36 +455,95 @@ later:function(){finish()},
 chg:function(v){chgw=+v;only=false;view='chg'},mode:function(v){only=v==='1';return 1},chgback:function(){view='chg'},
 chgto:function(v){
   if(only)cfg.swaps[chgw]=v;else if(v==='G')setMove(cfg,chgw,dayOrder());else{chgs=v;view='chg2';return}
-  save();sel=Math.max(firstDay(chgw),Math.min(sel,firstDay(chgw)+6));view='date'},
-chgnext:function(v){setMove(cfg,chgw,orderFrom(chgs,v));save();view='date'},
-undom:function(v){cfg.moves=cfg.moves.filter(function(m){return m.week!==+v});save();return 1},
-undos:function(v){delete cfg.swaps[v];save();return 1},
-pickoff:function(){finish();offw=weekOf(today);back='date';every=false;view='off'},
-setoff:function(v){offw=+v;back=view;every=false;view='off'},
-off:function(v){setOff(cfg,offw,v==='N'?'N':+v,every&&v!=='N');save();view=back},
-unset:function(){setOff(cfg,offw,null,false);save();view=back},
-stop:function(){stopRepeat(cfg,offw);save();view=back},
-back:function(){view=back},
-date:function(){view='date'},month:function(){ym=iso(sel).slice(0,7);view='month'},leave:function(){msg='';view='leave'},about:function(){view='about'},
-wk:function(v){sel+=7*v;return 1},pick:function(v){sel=+v;return 1},today:function(){sel=today},go:function(v){sel=+v;view='date'},
-mon:function(v){var p=ym.split('-');ym=new Date(Date.UTC(+p[0],p[1]-1+(+v),1)).toISOString().slice(0,7);return 1},
-work:function(){var i=cfg.worked.indexOf(sel);if(i<0)cfg.worked.push(sel);else cfg.worked.splice(i,1);save();return 1},
-leavehere:function(){form={from:iso(sel),to:iso(sel),comp:false};msg='';shown=-1;view='leave'},
-saveleave:function(){var a=num(form.from);cfg.leaves.push({from:a,to:num(form.to),comp:form.comp&&compFree(cfg,a)>0});cfg.leaves.sort(function(x,y){return x.from-y.from});shown=cfg.leaves.findIndex(function(l){return l.from===a});form={from:'',to:'',comp:false};msg='Leave saved. Your email is ready below.';save()},
-mail:function(v){shown=shown===+v?-1:+v;msg='';return 1},
-drop:function(v){cfg.leaves.splice(+v,1);shown=-1;msg='Leave removed.';save();return 1},
-copy:function(v){var t=email(cfg,cfg.leaves[+v]);var ok=function(){msg='Email copied.';draw()},no=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();msg=r?'Email copied.':'Could not copy. Press and hold the email text to copy it.';draw()};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,no);else no();return 2},
-reset:function(){cfg=null;mem=null;try{localStorage.removeItem(KEY)}catch(e){}draft={};began=0;shown=-1;msg='';form={from:'',to:'',comp:false};sel=today;view='start'}
+  save();changed(v)},
+chgnext:function(v){setMove(cfg,chgw,orderFrom(chgs,v));save();changed(chgs)},
+undom:function(v){cfg.moves=cfg.moves.filter(function(m){return m.week!==+v});save();tell('Shift change removed.',true);return 1},
+undos:function(v){delete cfg.swaps[v];save();tell('Shift change removed.',true);return 1},
+pickoff:function(){finish();ACT.setoff(weekOf(today))},
+setoff:function(v){offw=+v;back=view;pick=offOf(cfg,offw);view='off'},
+offpick:function(v){pick=v==='N'?'N':+v;return 3},
+offone:function(){var r=repOf(cfg,offw);setOff(cfg,offw,pick,false);save();tell('Saved. '+range(offw)+': '+(pick==='N'?'no off':DAYS[pick]+' off')+'.'+(pick===r?' '+DAYS[r]+' is still your off every week. To end that, open Weekly off and tap Stop.':''),true);view=back},
+offall:function(){
+  setOff(cfg,offw,pick,true);save();
+  tell('Saved. '+DAYS[pick]+' off every week from '+short(firstDay(offw))+'.'+keptText(keptWeeks(cfg,offw,pick)),true);view=back},
+unset:function(){setOff(cfg,offw,null,false);save();tell('Weekly off for '+range(offw)+' is not set.',true);view=back},
+stop:function(){stopRepeat(cfg,offw);save();tell('Stopped from '+short(firstDay(offw))+'. Earlier weeks stay the same.'+keptText(keptWeeks(cfg,offw-1,null)),true);view=back},
+offback:function(){if(pick!==offOf(cfg,offw))tell('Weekly off was not changed.');view=back},
+offlist:function(){offOpen=!offOpen;return 1},
+date:function(){view='date'},month:function(){ym=iso(sel).slice(0,7);view='month'},leave:function(){view='leave'},about:function(){view='about'},
+pick:function(v){sel=+v;return 1},today:function(){sel=today},go:function(v){sel=+v;view='date'},
+mon:function(v){var p=ym.split('-');ym=iso(clamp(Date.UTC(+p[0],p[1]-1+(+v),1)/864e5)).slice(0,7);return 1},
+work:function(v){
+  var n=+v,i=cfg.worked.indexOf(n),was=compUsers(),gone;
+  if(i<0)cfg.worked.push(n);else cfg.worked.splice(i,1);
+  gone=was.filter(function(l){return !usesComp(cfg,l)});save();
+  if(gone.length)tell('Your leave on '+gone.map(function(l){return short(l.from)}).join(', ')+' was using this comp off. Check its email again.',true);return 1},
+seeleave:function(v){shown=+v;view='leave';return 4},
+leavehere:function(v){form=emptyForm();form.from=form.to=iso(+v);shown=null;view='leave'},
+saveleave:function(){
+  if(!form.from||!form.to||formBad()||remBad(form.rem,num(form.from)))return 1;
+  var a=num(form.from),l={from:a,to:num(form.to),comp:form.comp&&compFree(cfg,a)>0},r=remOf(form.rem);if(r)l.rem=r;
+  cfg.leaves.push(l);cfg.leaves.sort(function(x,y){return x.from-y.from});shown=a;form=emptyForm();save();tell('Leave saved. Your email is ready.',true);return 4},
+mail:function(v){shown=shown===+v?null:+v;return 1},
+rem:function(v){var l=byFrom(v),r=l.rem;remFrom=+v;remForm={k:r?r.k:'',d:'',t:''};if(r&&r.k==='own'){remForm.d=iso(Math.floor(r.at/1440));remForm.t=String(r.at%1440)}view='rem'},
+saverem:function(){var l=byFrom(remFrom);if(remBad(remForm,l.from))return 1;var r=remOf(remForm);if(r)l.rem=r;else delete l.rem;save();tell(r?'Reminder saved.':'No reminder for this leave.',true);view='leave'},
+drop:function(v){cfg.leaves=cfg.leaves.filter(function(l){return l.from!==+v});shown=null;save();tell('Leave removed.',true);return 1},
+copy:function(v){var t=email(cfg,byFrom(v));var ok=function(){tell('Email copied.');draw()},no=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();tell(r?'Email copied.':'Could not copy. Press and hold the email text to copy it.');draw()};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,no);else no();return 2},
+reset:function(){cfg=null;lost=false;try{localStorage.removeItem(KEY);localStorage.removeItem(COPY)}catch(e){}draft={};began=0;shown=null;form=emptyForm();offOpen=false;sel=today;tell('Answers cleared.',true);view='start'}
 };
-document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var r=ACT[b.dataset.act](b.dataset.v);if(r!==2)draw(!r)});
-document.addEventListener('change',function(e){var t=e.target;
+function changed(s){
+  var later=cfg.moves.map(function(m){return [m.week,'from '+short(firstDay(m.week))]}).concat(Object.keys(cfg.swaps).map(function(k){return [+k,'for '+range(+k)]})).filter(function(x){return x[0]>chgw}).sort(function(a,b){return a[0]-b[0]});
+  later=only||!later.length?'':' Your other change '+later[0][1]+(later.length>1?' and '+plural(later.length-1,'more change')+' still apply':' still applies')+'.';
+  sel=Math.max(firstDay(chgw),Math.min(sel,firstDay(chgw)+6));tell('Saved. '+(only?range(chgw):'From '+short(firstDay(chgw)))+': '+shiftWords([s])+'.'+later,true);view='date'}
+// A double tap must not press whatever the new screen puts under the finger. The three tabs never move, so they stay quick.
+var hold=0,ONCE=['go','drop','undom','undos','work','offlist'];
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;
+  if(e.detail&&e.timeStamp<hold&&['date','month','leave'].indexOf(b.dataset.act)<0)return;
+  // A date still being typed counts first. If it is refused, or the button is no longer the same, look before you tap again.
+  if(typing){if(!typed())return;if(['date','month','leave'].indexOf(b.dataset.act)<0){b=[].filter.call(document.querySelectorAll('button'),function(x){return same(b,x)&&!x.disabled})[0];if(!b)return}}
+  var from=view;
+  refresh();prev=JSON.stringify(cfg);say='';if(b.dataset.act!=='undo')undoTo=null;
+  var r=ACT[b.dataset.act](b.dataset.v);
+  if(e.detail&&(view!==from||ONCE.indexOf(b.dataset.act)>=0))hold=e.timeStamp+600;
+  if(r!==2)draw(!r);
+  if(r===4&&$('leave-'+shown)){$('leave-'+shown).focus({preventScroll:true});$('leave-'+shown).scrollIntoView()}
+  if(r===3&&$('how'))$('how').scrollIntoView({block:'nearest'})});
+// Typing a date changes the box at every key. Wait until the box is left, or Enter, before using it.
+var typing=null;
+document.addEventListener('keydown',function(e){if(e.target.type!=='date')return;if(e.key==='Enter')typed();else if(e.key!=='Tab')typing=e.target});
+document.addEventListener('focusout',function(e){if(typing&&e.target===typing)setTimeout(function(){if(!down)typed()},0)});
+// Do not redraw between press and release, or the tap is lost.
+var down=false;
+document.addEventListener('pointerdown',function(){down=true});
+['pointerup','pointercancel'].forEach(function(k){document.addEventListener(k,function(){down=false;if(typing&&typing!==document.activeElement)setTimeout(typed,50)})});
+function typed(){var t=typing;typing=null;return t?changedField({target:t}):true}
+document.addEventListener('change',changedField);
+function changedField(e){var t=e.target,r=view==='rem'?remForm:form.rem,day=t.type==='date'||['pick','from','to','rd'].indexOf(t.id)>=0;
+  if(typing===t){var c=t.value.split('-');if(c[0]>='2020'&&c[0]<='2099')t.previousElementSibling.textContent=(+c[2])+' '+MONTHS[c[1]-1].slice(0,3)+' '+c[0];return}
+  refresh();
+  if(day&&t.value&&(num(t.value)<LOW||num(t.value)>HIGH)){tell('Choose a date from 2020 to 2099.');draw();return false}
   if(t.id==='pick'){if(t.value)sel=num(t.value)}
-  else if(t.id==='from'){form.from=t.value;if(!form.to||form.to<t.value)form.to=t.value;msg=''}
-  else if(t.id==='to'){form.to=t.value;msg=''}
+  else if(t.id==='from'){form.from=t.value;if(!form.to||form.to<t.value)form.to=t.value}
+  else if(t.id==='to')form.to=t.value;
   else if(t.id==='gs'||t.id==='ge'){draft.g=draft.g||[null,null];draft.g[t.id==='gs'?0:1]=t.value===''?null:+t.value}
-  else if(t.id==='every'){every=t.checked;return}
   else if(t.id==='comp')form.comp=t.checked;
-  else return;draw()});
+  else if(t.id==='rk')r.k=t.value;
+  else if(t.id==='rd')r.d=t.value;
+  else if(t.id==='rt')r.t=t.value;
+  else return;say='';undoTo=null;draw();return true}
+// The phone's back button goes up one screen. One extra history entry stands for "not on the first screen".
+var H=window.history,deep=!!(H&&H.state&&H.state.deep),quiet=false;
+function up(){return {off:back,chg2:'chg',gtime:cfg?'date':'q1',q2:'q1',ready:'q1',q1:'start',rem:'leave'}[view]||(cfg?'date':'start')}
+function trail(){
+  if(!H||!H.pushState)return;var root=view==='date'||view==='start'||view==='bad';
+  if(!root&&!deep){deep=true;H.pushState({deep:1},'')}else if(root&&deep){deep=false;quiet=true;H.back()}
+}
+window.addEventListener('popstate',function(e){if(quiet){quiet=false;return}if(e.state&&e.state.deep){deep=true;trail();return}deep=false;typing=null;view=up();say='';undoTo=null;draw(true)});
+// The page can stay open for days, so look at the clock again every 20 seconds and when it is reopened.
+setInterval(tick,20000);
+document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);window.addEventListener('pageshow',tick);
+// The same sample open in a second tab: show what that tab saved.
+window.addEventListener('storage',function(e){if(e.key!==KEY&&e.key!==null)return;var had=!!cfg;boot();undoTo=null;say='';if(!cfg)view=bad?'bad':'start';else if(!had)view='date';draw()});
 draw();
 </script>
 </body>
